@@ -63,11 +63,46 @@ pipeline {
     }
 
     post {
-        success {
-            echo 'CI/CD Pipeline completed successfully!'
-        }
-        failure {
-            echo 'Pipeline failed. Check the stage logs.'
-        }
+    success {
+        echo 'CI/CD Pipeline completed successfully!'
+
+        emailext(
+            to: 'ayabenaissa03@gmail.com',
+            subject: "SUCCESS: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+            body: """
+                Hello,
+
+                Your Jenkins pipeline completed successfully!
+
+                Project: ${env.JOB_NAME}
+                Build: #${env.BUILD_NUMBER}
+                Status: SUCCESS
+
+                Check the build:
+                ${env.BUILD_URL}
+            """
+        )
     }
+
+    failure {
+        echo 'Pipeline failed. Check the stage logs.'
+
+        emailext(
+            to: 'ayabenaissa03@gmail.com',
+            subject: "FAILURE: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+            body: """
+                Hello,
+
+                Your Jenkins pipeline has failed.
+
+                Project: ${env.JOB_NAME}
+                Build: #${env.BUILD_NUMBER}
+                Status: FAILURE
+
+                Check the build logs:
+                ${env.BUILD_URL}
+            """
+        )
+    }
+}
 }
