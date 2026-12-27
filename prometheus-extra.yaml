@@ -1,0 +1,5 @@
+extraScrapeConfigs: |
+  - job_name: 'spring-boot-backend'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['backend.default.svc.cluster.local:8080']
