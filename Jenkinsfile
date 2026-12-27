@@ -12,6 +12,7 @@ pipeline {
     }
 
     stages {
+
         stage('Checkout') {
             steps {
                 checkout scm
@@ -22,7 +23,7 @@ pipeline {
             steps {
                 dir('backend') {
                     sh 'chmod +x mvnw'
-                    sh './mvnw -B clean package'
+                    sh './mvnw -B clean verify'
                 }
             }
         }
@@ -33,6 +34,26 @@ pipeline {
                     sh 'npm ci'
                     sh 'npm test -- --watch=false'
                     sh 'npm run build'
+                }
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                script {
+                    def scannerHome = tool 'SonarScanner'
+
+                    withSonarQubeEnv('SonarQube') {
+                        sh """
+                            ${scannerHome}/bin/sonar-scanner \
+                            -Dsonar.projectKey=devops-project \
+                            -Dsonar.projectName=DevOps-Project \
+                            -Dsonar.sources=backend/src/main/java,frontend/src \
+                            -Dsonar.java.binaries=backend/target/classes \
+                            -Dsonar.coverage.jacoco.xmlReportPaths=backend/target/site/jacoco/jacoco.xml \
+                            -Dsonar.exclusions=**/node_modules/**,**/dist/**,**/target/**
+                        """
+                    }
                 }
             }
         }
@@ -63,46 +84,47 @@ pipeline {
     }
 
     post {
-    success {
-        echo 'CI/CD Pipeline completed successfully!'
+        success {
+            echo 'CI/CD Pipeline completed successfully!'
 
-        emailext(
-            to: 'ayabenaissa03@gmail.com',
-            subject: "SUCCESS: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
-            body: """
-                Hello,
+            emailext(
+                to: 'ayabenaissa03@gmail.com',
+                subject: "SUCCESS: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                body: """
+Hello,
 
-                Your Jenkins pipeline completed successfully!
+Your Jenkins pipeline completed successfully!
 
-                Project: ${env.JOB_NAME}
-                Build: #${env.BUILD_NUMBER}
-                Status: SUCCESS
+Project: ${env.JOB_NAME}
+Build: #${env.BUILD_NUMBER}
+Status: SUCCESS
 
-                Check the build:
-                ${env.BUILD_URL}
-            """
-        )
-    }
+Check the build:
+${env.BUILD_URL}
+"""
+            )
+        }
 
-    failure {
-        echo 'Pipeline failed. Check the stage logs.'
+        failure {
+            echo 'Pipeline failed. Check the stage logs.'
 
-        emailext(
-            to: 'ayabenaissa03@gmail.com',
-            subject: "FAILURE: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
-            body: """
-                Hello,
+            emailext(
+                to: 'ayabenaissa03@gmail.com',
+                subject: "FAILURE: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                body: """
+Hello,
 
-                Your Jenkins pipeline has failed.
+Your Jenkins pipeline has failed.
 
-                Project: ${env.JOB_NAME}
-                Build: #${env.BUILD_NUMBER}
-                Status: FAILURE
+Project: ${env.JOB_NAME}
+Build: #${env.BUILD_NUMBER}
+Status: FAILURE
 
-                Check the build logs:
-                ${env.BUILD_URL}
-            """
-        )
+Check the build logs:
+${env.BUILD_URL}
+"""
+            )
+        }
     }
 }
-}
+
