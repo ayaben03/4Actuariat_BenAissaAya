@@ -89,6 +89,8 @@ pipeline {
 
             emailext(
                 to: 'ayabenaissa03@gmail.com',
+		from: 'ayabenaissa03@gmail.com',
+    replyTo: 'ayabenaissa03@gmail.com',
                 subject: "SUCCESS: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
                 body: """
 Hello,
@@ -110,6 +112,8 @@ ${env.BUILD_URL}
 
             emailext(
                 to: 'ayabenaissa03@gmail.com',
+		from: 'ayabenaissa03@gmail.com',
+    replyTo: 'ayabenaissa03@gmail.com',
                 subject: "FAILURE: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
                 body: """
 Hello,
